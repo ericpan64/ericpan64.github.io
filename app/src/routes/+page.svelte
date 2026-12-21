@@ -1,10 +1,32 @@
 <script lang="ts">
     import { imageData } from "$lib/imageOptions";
+    import { onMount } from 'svelte';
 
     let imageSrc = $state("");
     let imageAltText = $state("");
     let folderSelection = $state<keyof typeof imageData>("cats");
     let isLoading = $state(true);
+
+    const fontOptions: Record<string, string> = {
+        'monospace': 'Monospace',
+        "'Pokemon GB', monospace": 'Pokemon GB',
+        'serif': 'Serif',
+        'sans-serif': 'Sans-serif',
+        'cursive': 'Cursive',
+    };
+
+    let selectedFont = $state('monospace');
+
+    onMount(() => {
+        const saved = localStorage.getItem('font-choice');
+        if (saved) selectedFont = saved;
+    });
+
+    function changeFont(value: string) {
+        selectedFont = value;
+        document.documentElement.style.setProperty('--body-font', value);
+        localStorage.setItem('font-choice', value);
+    }
 
     let lastPicked = "";
 
@@ -51,6 +73,14 @@
 
 <main>
     <h1>Welcome! — epan.land</h1>
+    <div class="font-picker">
+        <label for="font-select">Font:</label>
+        <select id="font-select" bind:value={selectedFont} onchange={(e) => changeFont(e.currentTarget.value)}>
+            {#each Object.entries(fontOptions) as [value, label]}
+                <option {value}>{label}</option>
+            {/each}
+        </select>
+    </div>
     <nav>
         <ul class="horizontal-list pikachu-question">
             {#each imageDirectories as category}
@@ -122,6 +152,27 @@
         background-color: rgba(255, 255, 255, 1);
         box-shadow: 1px 1px 0 #666;
         transform: translate(3px, 3px);
+    }
+
+    .font-picker {
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .font-picker label {
+        font-size: 0.85rem;
+    }
+
+    .font-picker select {
+        font-family: inherit;
+        font-size: 0.85rem;
+        padding: 2px 6px;
+        border: 1px solid #888;
+        border-radius: 0;
+        background: white;
+        cursor: pointer;
     }
 
 </style>

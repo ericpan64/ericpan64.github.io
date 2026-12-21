@@ -89,6 +89,7 @@ h6 {
 /* Default state */
 body {
     cursor: var(--cursor-default);
+    font-family: var(--body-font, monospace);
 }
 
 /* Link hover */
